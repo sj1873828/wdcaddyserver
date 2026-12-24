@@ -1,5 +1,6 @@
 {
 	admin off
+	order webdav before file_server
 }
 
 :80 {
