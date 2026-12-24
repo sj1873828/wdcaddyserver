@@ -1,0 +1,22 @@
+services:
+  wdcaddyserver:
+    build: .
+    image: ghcr.io/sj1873828/wdcaddyserver:latest
+    container_name: wdcaddyserver
+    restart: unless-stopped
+    ports:
+      - "${WD_PORT:-8080}:80"
+    environment:
+      # Usuario y hash bcrypt de la contraseña. Genera tu hash con:
+      # docker compose run --rm wdcaddyserver caddy hash-password
+      WD_USER: "${WD_USER:-angel}"
+      WD_HASH: "${WD_HASH:-$$2b$$14$$pTI1SfzMo4A6joN5K8QYt.jwBq.Z8RbsfqWp1mqOfJSDMxHSELUom}"
+    volumes:
+      # Tu raíz web/WebDAV: SPA, datos y carpetas.
+      - "${WD_ROOT:-./srv}:/srv"
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

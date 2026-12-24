@@ -1,0 +1,34 @@
+{
+	admin off
+}
+
+:80 {
+	root * /srv
+
+	# Comprime las páginas y datos de lectura, nunca PROPFIND.
+	@comprimible not method PROPFIND
+	encode @comprimible zstd gzip
+
+	# Rutas anónimas, sin usuario ni contraseña. Añade o quita las tuyas.
+	@anonimas path /index.html /moon.png /dav/web/* /dav/syncthing/syncc/wdmedia/*
+
+	# Todo lo demás pide usuario y contraseña (basic auth).
+	@protegidas not path /index.html /moon.png /dav/web/* /dav/syncthing/syncc/wdmedia/*
+	basic_auth @protegidas {
+		{$WD_USER:angel} {$WD_HASH:$2b$14$pTI1SfzMo4A6joN5K8QYt.jwBq.Z8RbsfqWp1mqOfJSDMxHSELUom}
+	}
+
+	# Misma raíz para web/SPA y WebDAV.
+	@webdav method PROPFIND PROPPATCH MKCOL PUT DELETE COPY MOVE LOCK UNLOCK
+	handle @webdav {
+		webdav
+	}
+	handle {
+		try_files {path} {path}/index.html
+		file_server browse
+	}
+
+	log {
+		output stdout
+	}
+}
